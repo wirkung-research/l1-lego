@@ -10,7 +10,9 @@ license_link: LICENSE
 **Affiliation:** Wirkung Inc. (`wirku.ng`)  
 **Contact / Commercial Licensing:** `david@wirku.ng`  
 **License:** `PolyForm-Noncommercial-1.0.0` (see [`LICENSE`](LICENSE))  
-**Monograph:** [`paper/L1-Lego.pdf`](paper/L1-Lego.pdf) (15 pages, 5 standalone TikZ vector figures)
+**Monograph:** [`paper/L1-Lego.pdf`](paper/L1-Lego.pdf) (15 pages, 5 standalone TikZ vector figures)  
+**Zenodo Preprint DOI (CERN):** [`10.5281/zenodo.25182453`](https://doi.org/10.5281/zenodo.25182453)  
+**Zenodo Archive DOI (CERN):** [`10.5281/zenodo.25182455`](https://doi.org/10.5281/zenodo.25182455)
 
 `l1-lego` provides a standalone C11 Zero-FP (`HW_FP === 0`, `BLAS === 0`) library uniting three cache-bounded executable species and their verified transformation morphisms: a six-cache-line `Matrix384` (`384 B`) Kronecker bitmatrix index (`LegoIndex`), a `32,512-byte` L1D-resident two-layer four-field state carrier with Kerr cavity delta-memory (`LegoCarrier`), and a lossless `QVECLEG1` multi-organ container with compositional stitching and circular 2-opt usage-attention placement.
 

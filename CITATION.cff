@@ -18,3 +18,5 @@ keywords:
   - circular-2opt-placement
   - lossless-codec
   - zero-float
+version: "1.0.0"
+doi: "10.5281/zenodo.25182455"

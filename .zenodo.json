@@ -1,0 +1,46 @@
+{
+  "title": "l1-lego (v1.0.0 Clean-Room Archive): Zero-Float C11 384-Byte Signature Bit-Matrix Index, 32,512-Byte L1D Kerr-Cavity Carrier, and QVECLEG1 Multi-Organ Archive",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-14",
+  "access_right": "open",
+  "license": "polyform-noncommercial-1.0.0",
+  "creators": [
+    {
+      "name": "Foss, David Tom",
+      "affiliation": "Wirkung Inc.",
+      "orcid": "0009-0004-0289-7154"
+    }
+  ],
+  "description": "Standalone zero-float C11 cache-line library (HW_FP=0, BLAS=0) uniting three cache-bounded primitives: Species S1 (Matrix384 384-byte six-cache-line sign bit-matrix and certified LegoIndex achieving 100% recall with zero false negatives against exhaustive search), Species S2 (LegoCarrier two-layer four-field state carrier occupying exactly 32,512 bytes inside a 32 KiB L1D cache with restoring-division Q1.30 Mobius-Lorentz polarity and O(1) Kerr-cavity delta memory), and Species S3 (QVECLEG1 multi-organ binary archive reconstructing 158,720 bytes of atoms from 16,313 bytes with zero differing bytes plus circular 2-opt usage-attention placement), connected by verified C11 morphisms. Companion monograph preprint DOI: https://doi.org/10.5281/zenodo.25182453. GitHub: https://github.com/wirkung-research/l1-lego | Hugging Face: https://huggingface.co/wirkung/l1-lego. License: PolyForm Noncommercial License 1.0.0 (polyform-noncommercial-1.0.0). Commercial licensing: david@wirku.ng.",
+  "keywords": [
+    "L1D cache residency",
+    "Matrix384",
+    "LegoCarrier",
+    "QVECLEG1",
+    "Kerr cavity memory",
+    "Mobius Lorentz polarity",
+    "zero-float C11",
+    "Wirkung Inc."
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25182453",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/wirkung-research/l1-lego/tree/v1.0.0",
+      "relation": "isIdenticalTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/wirkung/l1-lego",
+      "relation": "isIdenticalTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
