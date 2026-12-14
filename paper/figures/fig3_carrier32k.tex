@@ -1,0 +1,36 @@
+\input{style}
+\standaloneconfig{border=0pt}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.55,6.15);
+\begin{scope}[xshift=.23cm]
+\hd{5.76}{\hxx{LegoCarrier} \enspace 32,512 B in two layers}
+\draw[silv] (0,5.43) -- (14.08,5.43);
+\node[anchor=west,micro,text=muted] at (0,5.06) {32,768 B capacity};
+\node[anchor=east,micro,text=rust] at (14.04,5.06) {256 B margin};
+\path[fill=bluep!19] (0,4.18) rectangle (6.965,4.77);
+\path[fill=bluep!36] (6.965,4.18) rectangle (13.930,4.77);
+\path[fill=rust!70] (13.930,4.18) rectangle (14.04,4.77);
+\draw[white] (6.965,4.18) -- (6.965,4.77);
+\node[smaller] at (3.48,4.48) {Layer 0 \enspace 16,256 B};
+\node[smaller] at (10.45,4.48) {Layer 1 \enspace 16,256 B};
+\node[anchor=west,micro,text=muted] at (0,3.78) {One layer, in declaration order};
+\foreach \a/\b/\f in {0/2304/bluep!30,2304/2560/rust!45,2560/2688/bluep!70,2688/2944/rust!25,2944/3200/rust!60,3200/3968/silv!85,3968/16256/bluep!12}
+  \path[draw=white,fill=\f] ({\a/16256*14.04},3.03) rectangle ({\b/16256*14.04},3.49);
+\node[micro] at (1.02,3.26) {ring};
+\node[micro] at (8.76,3.26) {four Kerr heads \(\times\) 32 rows \(\times\) 24 columns};
+\draw[silv] (0,2.74) -- (14.08,2.74);
+\foreach \y/\field/\size in {2.35/ring\_h[3][192]/{2,304},1.86/depth\_z[4][16]/{256},1.37/polarity\_rho[4][8]/{128},.88/prev\_h[192]/{768}}{
+  \node[anchor=west,micro] at (.08,\y) {\hxx{\field}};
+  \node[anchor=east,micro] at (6.20,\y) {\size\ B};
+}
+\foreach \y/\field/\size in {2.35/holo\_re[4][16]/{256},1.86/holo\_im[4][16]/{256},1.37/kerr\_M[4][32][24]/{12,288}}{
+  \node[anchor=west,micro] at (7.27,\y) {\hxx{\field}};
+  \node[anchor=east,micro] at (13.97,\y) {\size\ B};
+}
+\node[anchor=west,micro,text=bluep] at (7.27,.88) {Layer sum};
+\node[anchor=east,micro,text=bluep] at (13.97,.88) {16,256 B};
+\node[anchor=west,micro,text=muted] at (.08,.32) {Each entry is a signed 32-bit word. The carrier contains 508 aligned cache lines.};
+\end{scope}
+\end{tikzpicture}
+\end{document}

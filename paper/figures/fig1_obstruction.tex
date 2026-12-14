@@ -1,0 +1,38 @@
+\input{style}
+\standaloneconfig{border=0pt}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.55,5.92);
+\begin{scope}[xshift=.23cm]
+\hd{5.54}{The L1 data-cache boundary}
+\draw[silv] (0,5.21) -- (14.08,5.21);
+\node[anchor=west,micro,text=muted] at (0,4.83) {Data footprint};
+\node[micro,text=muted] at (4.50,4.83) {0 KiB};
+\node[micro,text=rust] at (9.12,4.83) {32 KiB \(=\) 32,768 B};
+\node[micro,text=muted] at (13.74,4.83) {64 KiB};
+\draw[silv] (4.50,4.57) -- (13.74,4.57);
+\draw[rust,densely dashed] (9.12,4.60) -- (9.12,1.31);
+\node[anchor=west,smaller] at (0,4.17) {2,048 signature records};
+\path[fill=bluep!35] (4.50,4.00) rectangle (9.12,4.34);
+\path[fill=rust!72] (9.12,4.00) rectangle (13.74,4.34);
+\node[micro] at (6.81,4.17) {512 lines};
+\node[micro,text=white] at (11.43,4.17) {512 further lines};
+\node[anchor=west,smaller] at (0,3.38) {Pointer tree or dense FP state};
+\draw[main] (4.50,3.38) -- (9.12,3.38);
+\draw[pulse,arr] (9.12,3.38) -- (12.92,3.38);
+\node[anchor=south,micro,text=rust] at (11.59,3.40) {if live footprint exceeds 512 lines};
+\node[anchor=west,smaller] at (0,2.52) {\hxx{LegoCarrier}};
+\path[fill=bluep!78] (4.50,2.35) rectangle (9.084,2.69);
+\path[fill=rust!70] (9.084,2.35) rectangle (9.12,2.69);
+\node[micro,text=white] at (6.79,2.52) {32,512 B};
+\node[anchor=west,micro] at (9.37,2.52) {256 B available};
+\node[anchor=west,smaller] at (0,1.72) {\hxx{Matrix384}};
+\path[fill=bluep] (4.50,1.55) rectangle (4.554,1.89);
+\node[anchor=west,micro] at (4.76,1.72) {384 B per aligned tile};
+\draw[silv] (0,1.10) -- (14.08,1.10);
+\node[anchor=west,smaller,text=bluep] at (0,.72) {Capacity per phase};
+\node[anchor=west,smaller] at (4.50,.72) {$508$ carrier lines or $6$ tile lines fit in $512$.};
+\node[anchor=west,micro,text=muted] at (4.50,.29) {Together the two aligned objects span 514 distinct lines.};
+\end{scope}
+\end{tikzpicture}
+\end{document}

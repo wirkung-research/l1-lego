@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or monograph, please cite it using the metadata below."
+title: "L1-Lego: Cache-Line Bounds and Exact Observations in Search, Dynamics, and Coding"
+authors:
+  - family-names: "Foss"
+    given-names: "David Tom"
+    affiliation: "Wirkung Inc."
+    email: "david@wirku.ng"
+repository-code: "https://github.com/wirkung-research/l1-lego"
+url: "https://wirku.ng"
+license: "PolyForm-Noncommercial-1.0.0"
+date-released: "2026-12-14"
+keywords:
+  - l1-data-cache
+  - bitmatrix-search
+  - kerr-cavity
+  - mobius-lorentz-polarity
+  - circular-2opt-placement
+  - lossless-codec
+  - zero-float

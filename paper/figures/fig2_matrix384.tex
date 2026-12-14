@@ -1,0 +1,43 @@
+\input{style}
+\standaloneconfig{border=0pt}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.55,6.45);
+\begin{scope}[xshift=.23cm]
+\hd{6.05}{\hxx{Matrix384} \enspace 64 pixels in 384 B}
+\draw[silv] (0,5.72) -- (14.08,5.72);
+\foreach \i in {0,...,5}{
+  \node[micro,text=muted] at ({1.17+2.34*\i},5.38) {line \i};
+}
+\foreach \a/\b/\f in {0/4.68/bluep!14,4.68/9.36/bluep!25,9.36/11.70/silv!35,11.70/14.04/silv!18}
+  \path[fill=\f,draw=white] (\a,4.58) rectangle (\b,5.12);
+\foreach \x in {2.34,7.02}
+  \draw[bluep!50,densely dotted] (\x,4.59) -- (\x,4.73);
+\node[smaller] at (2.34,4.85) {\hxx{pos[16]} \enspace 128 B};
+\node[smaller] at (7.02,4.85) {\hxx{neg[16]} \enspace 128 B};
+\node[micro] at (10.53,4.85) {bytes 256--319};
+\node[micro] at (12.87,4.85) {bytes 320--383};
+\node[anchor=west,micro,text=bluep] at (0,4.19) {Line 4};
+\node[anchor=west,micro] at (1.36,4.19) {\hxx{active} (8), \hxx{count/pad} (4 each), first 48 B of \hxx{max\_abs[64]}.};
+\node[anchor=west,micro,text=bluep] at (0,3.76) {Line 5};
+\node[anchor=west,micro] at (1.36,3.76) {Final 16 B of \hxx{max\_abs[64]}, then \hxx{reserved[48]}.};
+\draw[silv] (0,3.36) -- (14.08,3.36);
+\node[anchor=west,smaller] at (0,2.99) {Cumulative transmission plates};
+\foreach \n/\labeltext in {0/active,1/sign,2/bucket,3/Bloom,4/upper,5/incumbent}{
+  \pgfmathsetmacro{\xa}{.05+2.37*\n}
+  \path[fill=bluep!8,draw=bluep!55] (\xa,2.02) rectangle ++(2.07,.58);
+  \node[smaller] at ({\xa+1.035},2.31) {\(\the\numexpr\n+1\relax\)\enspace\labeltext};
+  \ifnum\n<5
+    \draw[main,arr] ({\xa+2.08},2.31) -- ({\xa+2.35},2.31);
+  \fi
+}
+\draw[silv] (0,1.60) -- (14.08,1.60);
+\draw[bluep,line width=1.6pt] (.04,.43) -- (.04,1.24);
+\draw[rust,line width=1.6pt] (7.16,.43) -- (7.16,1.24);
+\node[anchor=west,smaller] at (.25,1.07) {\hxx{lego\_query}};
+\node[anchor=west,micro,text=muted] at (.25,.60) {Mask survivors enter bounded tree descent.};
+\node[anchor=west,smaller] at (7.37,1.07) {\hxx{lego\_query\_certified}};
+\node[anchor=west,micro,text=muted] at (7.37,.60) {Prefix heap uses the same score bounds.};
+\end{scope}
+\end{tikzpicture}
+\end{document}

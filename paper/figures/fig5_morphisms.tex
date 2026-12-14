@@ -1,0 +1,40 @@
+\input{style}
+\standaloneconfig{border=0pt}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+ species/.style={draw=bluep!65,fill=bluep!7,align=center,
+ minimum height=.88cm,minimum width=3.76cm,font=\small},
+ obs/.style={font=\small,align=center,inner sep=3pt}]
+\path[use as bounding box] (0,0) rectangle (14.55,7.68);
+\begin{scope}[xshift=.23cm]
+\hd{7.28}{Transformations and replay}
+\draw[silv] (0,6.94) -- (14.08,6.94);
+\node[species] (s1) at (7.02,6.19) {Species S1\\[-1pt]\footnotesize \hxx{Matrix384} + \hxx{LegoIndex}};
+\node[species] (s2) at (2.12,4.30) {Species S2\\[-1pt]\footnotesize \hxx{LegoCarrier} \enspace 32,512 B};
+\node[species] (s3) at (11.92,4.30) {Species S3\\[-1pt]\footnotesize \hxx{QVECLEG1} + 2-opt};
+\draw[main,arr] (s1.west) -- (s2.north);
+\draw[main,arr] (s1.east) -- (s3.north);
+\node[smaller,text=bluep] at (2.42,5.79) {\(\Phi_{1\to2}\)};
+\node[smaller,text=bluep] at (11.62,5.79) {\(\Phi_{1\to3}\)};
+\draw[main,arr] (4.18,4.38) -- (9.86,4.38);
+\draw[pulse,arr] (9.86,4.19) -- (4.18,4.19);
+\node[smaller,text=bluep] at (7.02,4.72) {\(\Phi_{2\to3}\) \enspace extract and pack};
+\node[smaller,text=rust] at (7.02,3.82) {\(\Phi_{3\to2}\) \enspace decode and replay};
+\draw[silv] (0,3.38) -- (14.08,3.38);
+\node[anchor=west,micro,text=muted] at (0,3.02) {Commuting square of \(\Phi_{2\leftrightarrow3}\) for a fixed starting carrier \(C\)};
+\node[obs] (a) at (3.23,2.24) {Reference atoms \(A\)};
+\node[obs] (ad) at (10.81,2.24) {Decoded atoms \(A'\)};
+\node[obs] (b) at (3.23,1.12) {Replay from \(C\)};
+\node[obs] (bd) at (10.81,1.12) {Replay from \(C\)};
+\draw[main,arr] (a) -- node[above,micro] {pack, then unpack} (ad);
+\draw[main,arr] (a) -- (b);
+\draw[main,arr] (ad) -- (bd);
+\draw[pulse,double distance=1.4pt] (b.east) -- (bd.west);
+\node[micro,text=rust] at (7.02,1.45) {state and step outputs};
+\node[anchor=west,micro,text=muted] at (0,.39) {Receipts};
+\node[anchor=west,micro] at (2.00,.39) {head errors \(0\)};
+\node[anchor=west,micro] at (5.11,.39) {replay differences \(0\)};
+\node[anchor=west,micro] at (9.30,.39) {retrieval mismatches \(0\)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

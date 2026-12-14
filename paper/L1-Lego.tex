@@ -1,0 +1,511 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{microtype}
+\usepackage[letterpaper,textwidth=6.02in,textheight=8.50in,centering,headheight=13pt,headsep=17pt,footskip=24pt]{geometry}
+\usepackage{graphicx,booktabs,array,xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\hypersetup{pdftitle={L1-Lego. Cache-line bounds and exact observations in search, dynamics, and coding},
+  pdfauthor={David Tom Foss}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\code}[1]{\textnormal{\ttfamily\detokenize{#1}}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Enc}{\operatorname{Enc}}
+\newcommand{\Dec}{\operatorname{Dec}}
+\newcommand{\Replay}{\operatorname{Replay}}
+\setlength{\emergencystretch}{1.2em}
+\title[L1-Lego]{L1-Lego\\Cache-line bounds and exact observations\\in search, dynamics, and coding}
+\author{David Tom Foss}
+\address{Wirkung Inc., \texttt{wirku.ng}}
+\email{david@wirku.ng}
+\date{December 14, 2026}
+\begin{document}
+\begin{abstract}
+A 32 KiB data cache holds 512 lines of 64 bytes. L1-Lego uses that budget in two distinct ways. Its search index groups 64 address cells into a 384-byte sign matrix. Its recurrent carrier stores two four-field layers in 32,512 bytes. We prove an exact capacity criterion, equality of both indexed winners with an exhaustive search, and an integer bound for hyperbolic polarity. A third representation codes ordered atoms in a multi-organ archive. Its circular placement algorithm decreases a weighted energy under each accepted swap and its decoder recovers the atom bytes. Three executable transformations connect the representations. Their exact observations are routed heads, replay from a common state, and membership of projected retrieval identifiers. In the recorded verification run, both search traversals recover all 256 reference winners, and the 16,313-byte archive reconstructs 158,720 bytes of atoms without a differing byte.
+\end{abstract}
+\maketitle
+
+\section{Objects and observations}\label{sec:objects}
+
+A signature has a 128-bit invariant and a 128-bit routing record. Moving a signature, bounding a group of signatures, and storing a history of signature-driven updates are three different charges against a cache. The unit of search in Species S1 is an occupied address cell, called a \emph{pixel}. A pixel can contain many rows. Sixty-four pixels share a tile. The unit of persistent state in Species S2 is the carrier, whose size is independent of the number of steps. Species S3 takes as its unit a 160-byte atom, and encodes a sequence of atoms using a dictionary shared across the selected organs.
+
+The three interfaces expose different equalities. A query returns an identifier, a score and an address. A step changes the carrier and returns a surprise and a write flag. An archive decodes to ordered records. For an observation \(O:X\to Y\), write \(x\sim_O x'\) when \(O(x)=O(x')\). A transformation \(F:X\to X'\) preserves the observation when \(O'\circ F=O\). This equation specifies the two computations a reader can compare. It also distinguishes a lossless change of coding from a projection into a lower-dimensional space. Section~\ref{sec:morphisms} gives the equations for the executable genus.
+
+Throughout, a byte has eight bits, a KiB has \(2^{10}\) bytes, and \(D=2^{30}\), \(M=D-1\). Q1.30 represents an integer \(a\) at scale \(D\). Signed right shifts in the implementation use arithmetic shift on the target ABI. A signed division in C truncates toward zero. We use \(\floor{\cdot}\) for the action of an arithmetic right shift, and \(\operatorname{trunc}\) for signed division. These conventions matter at negative half-integers in the carrier. The layout and the two public headers specify the interface \cite{abi,api}. Subsequent proofs concern successful calls with allocated storage, representable sizes and the stated input domains.
+
+\section{The structural obstruction}\label{sec:capacity}
+
+Fix a data cache of capacity \(C=32{,}768\) B and line size \(L=64\) B. Its capacity in lines is \(K=C/L=512\). The \emph{footprint} of a phase is the set of distinct backing lines whose contents the phase seeks to keep available together. This definition counts a line shared by two fields once. It separates the simultaneous working set from the sum of references made during a run. In particular, reusing one tile a thousand times does not multiply its footprint.
+
+\begin{theorem}[Structural obstruction and exact residency criterion]\label{thm:capacity}
+Let \(\mathcal W\) be a finite footprint. Full simultaneous residency requires \(\abs{\mathcal W}\le K\). For a cache with \(S\) sets of \(A\) ways each, \(SA=K\), a placement exists exactly when every set receives at most \(A\) lines of \(\mathcal W\). With ordinary line-number indexing modulo \(S\), the two aligned contiguous objects below each have a placement in isolation.
+\[
+ \begin{array}{c@{\qquad}r@{\quad}r}
+        & \text{bytes} & \text{lines}\\
+ \code{Matrix384}&384&6\\
+ \code{LegoCarrier}&32{,}512&508.
+ \end{array}
+\]
+The carrier leaves four lines, or \(256\) B, of byte capacity. The two disjoint aligned objects together exceed capacity by two lines.
+\end{theorem}
+\begin{proof}
+Each resident line occupies one way in its indexed set. Counting ways gives the set inequalities and their sum. Conversely, assign each line in a set to a different way of that set. A consecutive run of \(k\) line numbers allocates either \(\floor{k/S}\) or \(\ceil{k/S}\) to each set. For \(k\le SA\) the larger count is at most \(A\). The matrix spans \(384/64=6\) lines. The field layout in Table~\ref{tab:layer} gives \(2(16{,}256)/64=508\) for the carrier. Finally \(508+6=514\) and \(514-512=2\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig1_obstruction.pdf}
+\caption{A dense scan of the verification corpus touches 1,024 lines of aligned records. The vertical rule marks the capacity of one data cache. The tree and tensor row gives a conditional footprint.}\label{fig:obstruction}
+\end{figure}
+
+Figure~\ref{fig:obstruction} places the two objects on the same capacity scale. The carrier fraction is exactly \(508/512=127/128=99.21875\%\). The verifier prints \(99.21\%\) by truncating the percentage after two decimals. The constructor aligns the matrix array to 64 B, and the verifier uses that alignment for the carrier. Without a line-aligned base, an object of \(kL\) bytes spans \(k+1\) lines. The step's temporary vectors, caller stack, input record and other live data make separate demands on capacity. Actual residency also depends on access order, competing lines and replacement.
+
+\begin{corollary}[Dense streaming]\label{cor:stream}
+For an aligned contiguous array of \(N\) invariant cores the footprint is \(\ceil{N/4}\) lines. For \(N\) full signature records it is \(\ceil{N/2}\) lines. The respective first corpus sizes to exceed capacity are \(2{,}049\) and \(1{,}025\). A dense floating-point state of layers with \(m_\ell\) live scalars of \(b_\ell\) bytes each exceeds the same capacity whenever \(\sum_\ell b_\ell m_\ell>C\) for disjoint storage.
+\end{corollary}
+\begin{proof}
+The byte totals are \(16N\), \(32N\) and \(\sum_\ell b_\ell m_\ell\). Divide the first two by 64 and round upward. Each occupied line covers at most 64 bytes of the third total, so a total above \(C\) intersects at least \(K+1\) lines.
+\end{proof}
+
+A dense \(128\times N\) bit matrix with each plane stored in whole 64-bit words occupies \(128\cdot8\ceil{N/64}\) bytes. Transposing the signature bits thus leaves the same \(N=2048\) capacity boundary. For floating-point tensors, a single 32-bit array fills the cache at 8,192 entries. Dense square recurrent weight arrays of widths \(d_\ell\) occupy \(b\sum_\ell d_\ell^2\) bytes at \(b\) bytes per scalar. Retaining keys and values across \(s\) layers for \(t\) positions, \(h\) heads and \(d\) scalars per head takes \(2sthd\,b\) bytes. These counts apply when the indicated arrays form the live footprint.
+
+If a scan visits each of \(k>K\) distinct lines once, at least \(k-K\) of them were absent at its start and have to enter during the pass. In a fully associative least-recently-used cache with demand fetch and no intervening references, cyclic scans of these \(k\) lines miss on every revisit. Between two visits to a line, \(k-1\ge K\) other distinct lines have been referenced. A single forward pass can still use every fetched byte.
+
+A pointer tree can place each successive node on a different line and page. Its next address depends on the loaded node. A path spanning more pages than the translation lookaside buffer (TLB) can hold has a translation-capacity obstruction of its own. Data-dependent child choices can also yield branch mispredictions when the predictor cannot infer the outcomes. A contiguous branch-free scan already gives the cache obstruction with predictable control flow. Thus the byte count proves eviction pressure, while TLB misses and branch mispredictions depend on the trace and the machine. The verifier measures logical row reads and elapsed time. It takes no hardware-counter readings for these events.
+
+\section{Species S1. Bit planes and certified retrieval}\label{sec:search}
+
+\subsection{Address and data layout}
+The first 16 bytes of \code{MathSig128} store signed coordinates \(x_0,\dots,x_{15}\) in \code{inv_q8[16]}. The next 16 contain a 64-bit Bloom mask at offset 16, two 16-bit fields for category and dual lock at offsets 24 and 26, and a 32-bit routing tag at offset 28. The ABI aligns the record to 32 bytes. The compile-time checks use the C11 \code{_Static_assert} conditions \code{sizeof(MathSig128) == 32} and \code{sizeof(Matrix384) == 384}. The invariant core has its own 16-byte assertion \cite{abi,api}.
+
+Let \(\lambda(x)\) be the low byte of the dual lock and let \([P]\) take the value one when \(P\) holds and zero otherwise. The address function is
+\begin{equation}\label{eq:addr}
+ f(x)=\sum_{k=0}^{9}2^k[x_k>0]+2^{10}[\lambda(x)\ne0]
+       +2^{11}[\max(x_{13},x_{14},x_{15})>24].
+\end{equation}
+Writing \(f=64u+v\) identifies the address space with \(\{0,\ldots,63\}^2\). This is the \(64\times64\) Kronecker addressing in \code{LegoIndex}. Construction groups row identifiers by address, visits occupied addresses in increasing order and packs their ranks into tiles. Pixel \(j\) in tile \(t\) refers to occupied-address rank \(64t+j\), so an empty cell consumes no tile bit. A directory for the high coordinate \(u\) records its first and past-the-end pixel.
+
+Each pixel has a bounding tree over its rows. A node stores coordinate minima and maxima, its smallest row identifier, and summaries of categorical and guard fields. The builder splits a varying coordinate of greatest range at its midpoint. Counts of at most four, or constant coordinates throughout, terminate descent. A pixel with many identical rows may thus have a large leaf. Its tile bit still summarizes the entire pixel. The complete index also accesses the backing rows, identifier permutation, roots and prefix summaries. The six-line footprint belongs to the tile used in one scanning iteration.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig2_matrix384.pdf}
+\caption{Byte layout and traversal entry points. Sign planes store existence across a pixel. The ordinary traversal applies the six plates. The certified traversal reaches the same leaves through prefix and node bounds.}\label{fig:matrix}
+\end{figure}
+
+For coordinate \(k\), a pixel's bit in \code{pos[k]} records a positive maximum, and its bit in \code{neg[k]} a negative minimum. Different rows may supply the two witnesses. In Figure~\ref{fig:matrix} an active word, a count and a pad occupy bytes 256 through 271. The byte \code{max_abs[j]} is the largest absolute coordinate in pixel \(j\), including magnitude 128 for a signed byte of value \(-128\). This array starts at byte 272 and crosses a line boundary. The last 48 bytes are reserved. The executable score bound uses the finer coordinate intervals in the tree \cite{index}.
+
+\subsection{The score envelope}
+Fix a query \(q\), a mask of blocked buckets, a guard word \(g\), and an integer threshold \(m\ge0\). Row \(x_i\) is eligible when its bucket is open, its Bloom word has zero intersection with \(g\), and \(d_i=q\cdot x_i>m\). Start its score at \(s=\min(M,2^{14}d_i)\). In sequence apply
+\begin{equation}\label{eq:boost}
+ s\longmapsto B_j(s)=\min(M,s+\floor{s/2^j}),\qquad j=3,4,1,
+\end{equation}
+when the corresponding flag is true. The flags are category intersection, equality of the nonzero query relation with the row relation, and equality of the query observation class with the row's lemma byte for an observation class in \(1,\ldots,254\). Classes 0 and 255 give no dual boost. Winners maximize score, breaking ties by the smallest row identifier. The empty result has zero score and identifier \code{UINT32_MAX}.
+
+For a nonempty node \(B\) let \(\ell_k,h_k\) be its extrema and \(i_B\) its smallest identifier. Its dot bound is the support function of an integer box,
+\begin{equation}\label{eq:support}
+ d^+(B,q)=\sum_{q_k<0}q_k\ell_k+\sum_{q_k\ge0}q_k h_k .
+\end{equation}
+Form \(U(B)\) by scoring this bound with possible flags. Take \(U=0\) if every bucket is blocked, the common Bloom bits intersect \(g\), or \(d^+\le m\). The common bits are a bitwise intersection over rows. The category and bucket fields are unions. Relations accumulate in a bitmap indexed by the low five relation bits. For a query observation below 16 the lemma summary is a bitmap, and for classes 16 through 254 the bound allows the boost unconditionally.
+
+\begin{lemma}[Admissibility]\label{lem:upper}
+Every eligible row of \(B\) has score at most \(U(B)\). The same statement holds for a prefix formed by merging pixel bounds.
+\end{lemma}
+\begin{proof}
+Multiplication by \(q_k\) selects the upper endpoint in the direction of its sign, giving \(d_i\le d^+\). A successful row flag implies its corresponding possible flag. In particular, exact relation equality implies equality of the low five bits, while a collision can enlarge the bound. Common Bloom intersection and absence of an open bucket each exclude all rows. Every boost in~\eqref{eq:boost} is increasing in the weak sense and never decreases its argument. Replacing the dot and flags by upper bounds preserves the inequality through each saturation. Prefix merging takes outer extrema, unions, common bits and the minimum identifier, so the argument applies to the merged rows.
+\end{proof}
+
+\subsection{Six cumulative exclusions}
+For one tile let \(P_1\) be its active pixels. Let \(P_2\) take the union of matching sign planes over nonzero \(q_k\). Within \(P_2\), retain pixels with an open bucket to get \(P_3\), then those passing the common Bloom test to get \(P_4\). Keep \(U(B)>0\) to form \(P_5\). With incumbent \((s_*,i_*)\), define
+\begin{equation}\label{eq:possible}
+ P_6=\{B\in P_5: U(B)>s_*\ \text{or}\ (U(B)=s_*\ \text{and}\ i_B<i_*)\}.
+\end{equation}
+All 64 bits in a word refer to the same tile. The incumbent in this construction is the one at entry to the tile. The search repeats~\eqref{eq:possible} with the current incumbent before each descent.
+
+\begin{theorem}[Exclusion monotonicity and exhaustive equivalence]\label{thm:search}
+The six transmission plates satisfy \(P_6\subseteq P_5\subseteq\cdots\subseteq P_1\), hence \(0\le\abs{P_6}\le\cdots\le\abs{P_1}\le64\). A pixel containing an eligible row that improves the incumbent survives every plate. Both \code{lego_query} and \code{lego_query_certified} return the exhaustive identifier, score and address, including the empty result.
+\end{theorem}
+\begin{proof}
+Sign bits are set during construction for occupied pixels. A positive dot has a positive summand, so some nonzero query coordinate witnesses membership in \(P_2\). The open bucket of the row and its zero guarded intersection witness \(P_3\) and \(P_4\). Lemma~\ref{lem:upper} gives \(U\) at least its positive score. When this upper score equals the incumbent, an improving row has identifier less than \(i_*\), hence \(i_B<i_*\). Each stage retains a subset of its predecessor. The same score and tie argument applies recursively inside each pixel. Ranking the survivors changes visit order, and raising the incumbent can safely remove further pixels. Scanning each reached leaf with the exact score yields the asserted winner.
+
+The certified traversal starts with the occupied high-coordinate prefixes. Its maximum heap expands a prefix into pixels and an inner node into children. A positive bound equal to the incumbent stays competitive. When the best remaining bound falls strictly below the incumbent, the heap order discharges all remaining entries. If the 1,024-entry heap fills, insertion performs immediate bounded descent on that subtree. This fallback preserves coverage. In either traversal, an empty eligible set leaves the initialized sentinel intact.
+\end{proof}
+
+\subsection{A separate window operation}
+\code{lego_window} intersects six arrays of 48 words. For \(n>0\) it probes the query address \(f\). When bit \(f\bmod3072\) fails and a survivor exists, it also probes the first surviving bit's bucket. Bucket \(b\) selects the row interval from \(\floor{bn/4096}\) up to \(\floor{(b+1)n/4096}\), exclusive. An empty interval selects row \(b\bmod n\). The operation reports the best address seen, the read count and an integer estimate of the skipped fraction in units of \(1/10{,}000\). Its search domain is the selected windows. The exhaustive equality in Theorem~\ref{thm:search} applies to the two index traversals.
+
+\section{Two integer realizations of hyperbolic polarity}\label{sec:polarity}
+
+For \(\abs{x},\abs{y}<1\), one-dimensional hyperbolic addition has the rational form \(x\oplus y=(x+y)/(1+xy)\). The ABI computes its downward quantization for nonnegative Q1.30 inputs. The carrier uses positive light-cone coordinates to represent signed velocities. These are two discretizations of the same real law, with distinct rounding points \cite{abi,carrier}.
+
+\begin{theorem}[Q1.30 M\"obius addition by restoring division]\label{thm:mobius}
+Clip the two unsigned arguments of \code{l1_lego_mobius_add_q30} to \(c,w\in[0,M]\). Its result is exactly
+\begin{equation}\label{eq:fixedmobius}
+ \floor{\frac{D^2(c+w)}{D^2+cw}}
+ =\floor{D\big((c/D)\oplus(w/D)\big)}\in[0,M].
+\end{equation}
+Every addition, multiplication and shift in the remainder loop fits in an unsigned 64-bit word.
+\end{theorem}
+\begin{proof}
+Put \(r_0=D(c+w)\), \(h=D^2+cw\). Then \(h-r_0=(D-c)(D-w)>0\) and \(h<2D^2=2^{61}\). At each step double the remainder, write one quotient bit if the result reaches \(h\), and subtract \(h\) in that case. The invariant after \(j\) bits is
+\[
+ 2^jr_0=hQ_j+r_j,\qquad 0\le r_j<h.
+\]
+It holds at \(j=0\) with \(Q_0=0\). Doubling and subtracting establish the next instance, with doubled remainder below \(2h<2^{62}\). After 30 bits, \(Q_{30}=\floor{Dr_0/h}<D\), proving~\eqref{eq:fixedmobius}. The initial numerator and denominator also lie below \(2^{61}\).
+\end{proof}
+
+\subsection{Positive pairs and the Lorentz form}
+For a rational velocity \(a/b\) with \(b>0\), clip \(a\) to \(1-b\le a\le b-1\). Its pair is \(P=(p,m)=(b+a,b-a)\). Define \(r(P)=(p-m)/(p+m)\). Exchanging the coordinates gives the \(\mathbb Z_2\) action \(r\mapsto-r\). The real coordinates \(T=(p+m)/(2\sqrt{pm})\), \(X=(p-m)/(2\sqrt{pm})\) satisfy \(T^2-X^2=1\) and \(X/T=r(P)\). For positive pairs \(P'\) and \(P\), componentwise multiplication gives
+\begin{equation}\label{eq:lorentz}
+ r(PP')=\frac{r(P)+r(P')}{1+r(P)r(P')},\qquad
+ 1-r(P)^2=\frac{4pm}{(p+m)^2}.
+\end{equation}
+Both formulas follow by expanding the two cross products. A common positive scaling of a pair preserves the real velocity.
+
+The carrier's \code{LegoPair} multiplication forms \(u=pp'\), \(v=mm'\). When \(z=\max(u,v)\ge2^{31}\), it shifts both entries right by \(\floor{\log_2 z}-30\) and replaces each zero by one. Call this operation \(H\), including the identity below the threshold. Integer shifts can change the rational ratio. They preserve positivity and commute with coordinate exchange. The signed Q1.30 readout is
+\begin{equation}\label{eq:pairquant}
+ R(p,m)=\operatorname{sgn}(p-m)\floor{\frac{D\abs{p-m}}{p+m}}.
+\end{equation}
+
+\begin{theorem}[Overflow-free polarity invariant on the carrier domain]\label{thm:pair}
+Start with \(\abs{\rho}\le M\) in every polarity cell. Let each external denominator satisfy \(1\le b\le 2^{30}\), with its signed numerator clipped as above. Then pair formation, pair products, normalization, readout and averaging in the polarity path fit their declared integer widths. Each updated cell satisfies \(-M\le\rho'\le M\). This domain contains the step and replay calls of the verifier.
+\end{theorem}
+\begin{proof}
+The current cell forms a pair from \((\rho\mathbin{\gg}15,32768)\) with clipping, so both entries lie in \([1,2^{16}-1]\). The external entries are positive and less than \(2^{31}\). Each product is below \(2^{47}\). The shift in \(H\) leaves each entry positive and below \(2^{31}\), so their sum is below \(2^{32}\) and \(D\abs{p-m}<2^{61}\). The same readout bound holds for the external pair. Strict positivity gives \(\abs{p-m}<p+m\) and hence \(\abs{R}\le M\). The C step computes
+\[
+ \rho'=\big(R(H(P_{\rm cur}P_{\rm in}))+R(P_{\rm in})\big)\mathbin{\gg}1 .
+\]
+The signed sum is between \(-2M\) and \(2M\), inside the signed 32-bit range. Its arithmetic half stays in \([-M,M]\). Induction gives the invariant at every step.
+\end{proof}
+
+The theorem specifies a sufficient input domain for the actual 64-bit multiplications. The public signed 64-bit denominator type is wider. Equations~\eqref{eq:lorentz} and~\eqref{eq:pairquant} also locate the symmetry precisely. Pair multiplication and normalization respect exchange of the two rails, and \(R(m,p)=-R(p,m)\). The carrier then quantizes its old cell and takes an arithmetic half. Its invariant is a signed interval, without an assumption of exact associativity or exact oddness for a rounded trajectory.
+
+\subsection{The Cayley observable}
+\code{lego_cayley} carries a second calculation alongside a positive pair. Put \(p_0=998244353\) and let \(\mathrm i\) be the class of \(t\) in \(\mathbb F_{p_0}[t]/(t^2+1)\). Form \((b_i+\mathrm i a_i)^2=(b_i^2-a_i^2)+2\mathrm i b_i a_i\). Conjugate the factor when the corresponding mask bit is set and multiply into the current real and imaginary residues. All reduced components are below \(p_0\), and \(2(p_0-1)^2<2^{61}\) bounds even a sum of two unreduced products. Induction on the loop gives the exact product in the quotient algebra \cite{index}.
+
+In the parallel pair track, each positive denominator contributes a clipped pair with its entries exchanged under conjugation. This track divides out the greatest common divisor, then shifts and floors positive components to one as needed until both entries are below \(D\). It normalizes both the input pair and the product. The output contains \((p,m)\), \(\floor{4Dpm/(p+m)^2}\), and the modular real and imaginary residues. In particular the reported \code{cayley_pp} is the first component of the normalized positive pair. Integer squares in the modular track and the Q1.30 Lorentz factor describe distinct observables.
+
+\section{Species S2. A two-layer four-field carrier}\label{sec:carrier}
+
+The persistent object contains two successive \code{LegoLayer} values. Every field in Table~\ref{tab:layer} is an array of signed 32-bit integers. Alongside the ring and previous vector, the step updates depth, polarity, holographic coordinates and Kerr memory. Figure~\ref{fig:carrier} shows how much of each layer those four fields occupy \cite{api,carrier}.
+
+\begin{table}[htbp]
+\caption{One layer, in declaration order. Offsets count bytes from the layer base.}\label{tab:layer}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Member & Shape & Offset & Bytes\\
+\midrule
+\code{ring_h} & \(3\times192\) & 0 & 2,304\\
+\code{depth_z} & \(4\times16\) & 2,304 & 256\\
+\code{polarity_rho} & \(4\times8\) & 2,560 & 128\\
+\code{holo_re} & \(4\times16\) & 2,688 & 256\\
+\code{holo_im} & \(4\times16\) & 2,944 & 256\\
+\code{prev_h} & \(192\) & 3,200 & 768\\
+\code{kerr_M} & \(4\times32\times24\) & 3,968 & 12,288\\
+\midrule
+Past end & & 16,256 & 16,256\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig3_carrier32k.pdf}
+\caption{The two layers and the four unused line slots. The long final band of each layer holds the four Kerr heads. A step selects one head per layer.}\label{fig:carrier}
+\end{figure}
+
+\subsection{The causal step}
+Write \(e\in\{0,1\}\) for the external rail flag. From signature \(x\), the first layer receives the 192-vector
+\[
+ X_i=16x_{i\bmod16}+[i\ge176](16+48e),\qquad 0\le i<192.
+\]
+The four-tap causal filter takes \(h_i=(X_i+h_i^{(0)}+h_i^{(1)}+h_i^{(2)})\mathbin{\gg}2\), shifts the three history slots and stores \(X_i\) in the newest slot. It writes \(h\) to \code{prev_h}. The second layer receives the first layer's \(h\), maintaining its own history. There is no growing state dimension along the temporal axis.
+
+The four depth coefficients are
+\[
+ (\gamma_0,\gamma_1,\gamma_2,\gamma_3)=(19661,44564,58982,65012)/65536.
+\]
+These approximate \(0.30,0.68,0.90,0.992\), respectively. The integer depth update is
+\[
+ z'_{pj}=\floor{\gamma_p z_{pj}+(1-\gamma_p)h_{16p+j}}.
+\]
+The result lies between the old depth and its integer drive. Each of the eight polarity cells per plane uses the signed update of Theorem~\ref{thm:pair}.
+
+For rotor integers \(s,t\), set \(Z=(s+\mathrm i t)^2\) and \(u=h_{64+16p+j}+1+3e\). Each holographic component \(a\), with rotor component \(z\) equal to \(s^2-t^2\) or \(2st\), receives
+\[
+ a'=\operatorname{trunc}(15a/16)+\floor{uz/16}.
+\]
+Thus real and imaginary parts have the same decay and use the same drive. The Gaussian-integer rotor is a drive coefficient, with magnitude \(s^2+t^2\). The source performs no unit-norm rescaling.
+
+\subsection{Four heads and two gates}
+For layer \(\ell\in\{0,1\}\), its selected head is
+\begin{equation}\label{eq:head}
+ H_\ell=(f(x)+\ell)\bmod 4 .
+\end{equation}
+Equivalently the code indexes \code{kerr_M[(addr_f + lay) & 3]}. It samples \(k_r=h_{3r\bmod192}\mathbin{\gg}4\) and \(v_j=h_{(5j+17)\bmod192}\). Within the selected matrix \(K\), prediction, error and surprise are
+\begin{align}
+ \widehat v_j&=\floor{\frac{\sum_{r=0}^{31} k_rK_{rj}}{1024}},
+ &e_j&=v_j-\widehat v_j, \nonumber\\
+ \sigma_\ell&=\min\left(M,\floor{\frac{D\sum_{j=0}^{23}e_j^2}{1+\sum_{j=0}^{23}v_j^2}}\right).
+ \label{eq:surprise}
+\end{align}
+The numerator shift uses a 128-bit unsigned intermediate. The returned surprise is \(\max_\ell \sigma_\ell\). An individual head writes if \(\sigma_\ell\ge\theta\) or the rail flag is set. Its updated cell is the sum of \(\operatorname{trunc}(15K_{rj}/16)\) and \(\operatorname{trunc}((1+3e)k_re_j/256)\), clipped to \([-10^6,10^6]\). The caller's Boolean records whether either layer wrote. Thus a write counter increment represents a step with a write, independent of how many cells changed.
+
+The supplied step threshold \(\theta\) and the historical gate are separate inputs and outputs. In \code{lego_kerr}, six word arrays are intersected successively and the popcounts accumulate by plate. From the last \(n'=\min(n,128)>0\) history entries, sort into ascending order \(s_0,\ldots,s_{n'-1}\). The zero-based order statistic and decision are
+\begin{equation}\label{eq:kerr}
+ Q_{0.55}=s_{\floor{55(n'-1)/100}},\qquad
+ \mathrm{fired}=[\mathrm{loss}\ge Q_{0.55}].
+\end{equation}
+If the history is empty or absent the routine sets the threshold to zero and fires. The six counts do not enter this order statistic. In the verifier, steps receive \(\theta=D/4\). The independent historical check compares the maximum surprise with the percentile of its final history. Equation~\eqref{eq:kerr} explains why the final fired flag and the write count answer different questions.
+
+\begin{lemma}[Arithmetic domain of the recorded trajectories]\label{lem:trajectory}
+Start from the zero carrier. For signature bytes in \([-128,127]\), rotor integers \(3\le s\le6\), \(1\le t\le4\), and the velocity domain of Theorem~\ref{thm:pair}, the two layers maintain \(\abs{h_i}\le2096\), \(\abs{a}\le100800\) in each holographic component, and \(\abs{K_{rj}}\le10^6\). The accumulators in~\eqref{eq:surprise} fit their respective widths.
+\end{lemma}
+\begin{proof}
+The largest possible input is \(16\cdot127+64=2096\) and the smallest is \(-2048\). The four-tap average maps this interval into itself in each layer. Hence \(\abs{k_r}\le131\) and \(\abs{u}\le2100\). Each rotor component has magnitude at most 48, giving \(\abs{\floor{uz/16}}\le6300\). Since \(15\cdot100800/16+6300=100800\), holographic decay preserves the stated interval. Kerr clipping gives the cell bound. The prediction sum has magnitude at most \(32\cdot131\cdot10^6\), which fits in 64 signed bits. After division by 1024, each error has magnitude below \(4.1\cdot10^6\). The sum of 24 squared errors is below \(2^{49}\) and its 30-bit shift fits the unsigned 128-bit numerator. The denominator is positive and at most \(1+24\cdot2096^2\). The same bounds keep the gated update products in signed 64 bits.
+\end{proof}
+
+\section{Species S3. Atoms, organs, and binary extent}\label{sec:atoms}
+
+\subsection{Three packed records}
+An \code{L1LegoAtom} has a 12-byte prefix. Two bytes contain domain and torus class, three 16-bit integers contain the scales and sharpness, and four bytes contain an atom hash. A 52-byte \(G\) block starts at offset 12, followed by a 32-byte \(U\) block at 64. Sixteen token identifiers start at 96 and sixteen signed logits at 128, each entry occupying two bytes. Thus the raw atom size is exactly 160 B. The canonical atom hash is the CRC32 of the adjacent \(G,U\) blocks, spanning 84 bytes. A record with a different stored hash has a literal hash representation in the codec.
+
+The version-one wire header, \code{QvecLeg1Header}, has eight magic bytes spelling \code{QVECLEG1}, seven 32-bit words through the CRC field, a 32-byte SHA-256 digest and six more 32-bit words giving dictionary counts. Its extent is \(8+28+32+24=92\) B. A directory entry, \code{QvecLeg1OrganMeta}, occupies 76 B. Its contents are the organ identifier and atom count, domain, phase, gain, 64-bit syndrome, 24 projection indices and a 32-byte name. Packing copies these structures in the target ABI's byte order. Directory entries follow ascending selected organ identifier \cite{api,codec}.
+
+Write \(m\) for the number of selected active organs, \(n\) for their total atom count, \(J\) for dictionary bytes and \(P\) for payload bytes. The two extents obey
+\begin{equation}\label{eq:archive}
+ B_{\rm raw}=160n,\qquad B_{\rm archive}=92+76m+J+P .
+\end{equation}
+CRC32 and SHA-256 are both calculated over the body after the header, starting with the first directory entry and ending with the last payload byte. Unpacking recomputes both values, checks magic, version and section extents, and reads the stream using the stored dictionaries. The optional reference field supplies the atom-by-atom comparison. The observations of losslessness below concern ordered atom bytes. For example, directory bytes carry the projection indices, while attaching decoded organs to a destination field leaves that field's projection array at its caller-provided value.
+
+\subsection{Composition and its invariant}
+\code{l1_lego_organ_compose} acts on two active organs \(A,B\) with nonnegative phase and nonzero syndrome masks \(\sigma_A,\sigma_B\) satisfying \(\sigma_A\mathbin{\&}\sigma_B=0\). Treat their atom sequences as lists and write \(|A|\) for the number of occurrences in \(A\). The output carries the left domain, gain 256, phase \(+1\), and syndrome zero. Consequently a newly composed organ does not itself satisfy the source mask condition for another composition.
+
+\begin{proposition}[Ordered cross-organ deduplication]\label{prop:compose}
+Let \(\mathcal S_A\) be the set of byte strings in \(A\). The composed atom sequence is the concatenation
+\[
+ A\,\Vert\, (b\in B\ \text{in original order with}\ b\notin\mathcal S_A).
+\]
+Its length is \(|A|+|B|-\#\{j:B_j\in\mathcal S_A\}\). The set of values of any atom observation in the output is the union of its values on the two inputs.
+\end{proposition}
+\begin{proof}
+The first loop copies all of \(A\). For each atom in \(B\) the second loop searches \(A\) for hash equality followed by equality of all 160 bytes. Equal records have equal stored hashes, and the byte comparison resolves a collision between distinct records. The loop appends exactly the indicated subsequence of \(B\). Any skipped occurrence already has a representative in \(A\), proving the last assertion. Repetitions internal to \(A\), or internal to the retained part of \(B\), retain their multiplicities.
+\end{proof}
+
+\subsection{Rule 1 and dictionary extent}
+The split key is the ASCII string \code{org:}\(o\)\code{:atom:}\(a\), with \(o,a\) in unsigned decimal and no trailing zero byte in the hash input. Rule 1 takes \(\mathrm{CRC32}(\text{key})\bmod4\). Residues 0 and 1 select learning, 2 selects validation and 3 selects the held-out test. The result is a partition of organ positions. When an original organ and its composition both enter the archive, equal atom bytes at different positions can enter different subsets. This distinction governs the interpretation of the held-out description length.
+
+The \(U\) dictionary contains 32-byte bricks. Its first twelve slots constitute a \(12\cdot32=384\) B core budget, with at most 128 full bricks including extensions. Learning greedily covers uncovered \(U\) words by Hamming neighborhoods, using radius 28 in the first twelve slots and radius 22 thereafter. The stored core size is \(32\min(12,n_U)\). Four 8-byte sub-vectors tile a \(U\) word. Up to 48 frequently occurring tiles form a separate pool. Their matches are exact and each sub-vector also has a literal form.
+
+For \(G\), convert trits \(-1,0,+1\) to digits \(0,1,2\). For \(0\le i<51\), byte \(i\) is \(\sum_{k=0}^4 3^k d_{5i+k}\), and byte 51 is \(d_{255}\). Five digits fit because \(3^5=243\). Division with remainder by three recovers each group uniquely from a byte below 243 and the last byte lies below three. Thus \(51\cdot5+1=256\) trits occupy 52 bytes \cite{common}. The \(G\) dictionary retains up to 256 such bricks. Its validation pass chooses a prefix length by dry coding the validation atoms and charging their share of that prefix's bytes.
+
+Let \(n_U,n_T,n_G,n_H,n_R\) count full \(U\) bricks, tiles, \(G\) bricks, hot logits and ring tokens. The stored dictionary extent is
+\begin{equation}\label{eq:dict}
+ J=32n_U+8n_T+52n_G+2n_H+2n_R+n_U .
+\end{equation}
+The last term stores a permutation of the \(U\) bricks. The ring stores token identifiers at their chosen positions. The held-out calculation resets the stream, encodes the held-out subsequence with the selected dictionary, and counts \(b_{\rm test}\) bits before byte padding. For \(n_{\rm test}\) held-out positions, the reported description length in bytes is
+\begin{equation}\label{eq:mdl}
+ \mathrm{MDL}_{\rm test}=\ceil{b_{\rm test}/8}+\ceil{Jn_{\rm test}/n}.
+\end{equation}
+The first term belongs to an independently reset sequence. The header and directory enter the archive extent in~\eqref{eq:archive}.
+
+\section{Circular placement and lossless coding}\label{sec:ring}
+
+\subsection{Energy on a finite ring}
+Let \(\pi\) be a bijection from \(s\) symbols to positions \(0,\ldots,s-1\). Given positions \(i,j\), start with \(d=j-i\). Subtract \(s\) when \(d>\floor{s/2}\), and add \(s\) when \(d<-\floor{s/2}\). Write the result as \(\delta_s(i,j)\). At an antipodal tie the sign of the original difference is retained. The energy depends on its absolute value. For a nonnegative co-occurrence matrix \(W\), \code{lego_2opt_energy} computes the row sum \(E_u\) in
+\begin{equation}\label{eq:energy}
+ E(\pi)=\sum_u E_u(\pi),\qquad
+ E_u(\pi)=\sum_v W_{uv}\,c\big(\abs{\delta_s(\pi(u),\pi(v))}\big),
+ \quad
+ c(a)=
+ \begin{cases}4&a\le7,\\12+a&a>7.\end{cases}
+\end{equation}
+On the token ring, a near displacement uses the nibble \(d+7\) and the value 15 is an escape. A far on-ring token uses the escape, a tag bit and an absolute seven-bit position. An off-ring token takes the escape, the other tag and its literal 16-bit identifier. The distance term in~\eqref{eq:energy} rewards closeness beyond the short-code radius. It is an optimization cost, distinct from the number of payload bits written for a far token.
+
+Learning adds weight three between successive slot-zero anchors and weight one between the current anchor and each later on-ring token. It inserts both directions for distinct symbols with an available anchor. Successive nearest \(U\) bricks give a second symmetric graph. Rings of at least sixteen symbols receive up to sixteen token sweeps or six brick sweeps. The two arrays store inverse permutations.
+
+\begin{theorem}[Descent by transposition]\label{thm:swap}
+For symmetric \(W\) with representable energy sums, every swap accepted by \code{lego_run_2opt_ua} strictly decreases \(E\). Inverse permutation arrays remain inverse. A completed sweep with zero accepted swaps certifies a local minimum under single transpositions.
+\end{theorem}
+\begin{proof}
+Exchange \(u,v\). Terms with both endpoints outside or both inside \(\{u,v\}\) stay fixed. Symmetry pairs each changing term in \(E_u+E_v\) with an equal incoming term. Hence
+\[
+ E(\pi')-E(\pi)=2\big((E_u+E_v)(\pi')-(E_u+E_v)(\pi)\big).
+\]
+The test accepts a negative difference. It updates both maps and restores both on rejection. A sweep with zero swaps tests every pair on one permutation, proving local optimality. A capped run can stop earlier.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig4_qvecleg1_2opt.pdf}
+\caption{File sections, split residues and the short-code neighborhood on a 32-position ring. The two energy changes refer to different co-occurrence matrices. The upper strip shows file order.}\label{fig:archive}
+\end{figure}
+
+The standalone experiment gives an exact minimum that can be derived independently of the swap order. With 32 symbols, the identity permutation puts each partner at distance 16. Each of the 32 directed partner entries has weight 100, since the builder adds 50 in both directions for each endpoint. Equation~\eqref{eq:energy} gives \(32\cdot100(12+16)=89{,}600\) initially and the absolute lower bound \(32\cdot100\cdot4=12{,}800\). Placing each pair adjacently attains that bound. The verifier reaches it after 93 accepted swaps. For the learned token graph the measured decrease is \(108{,}040\) to \(47{,}708\). There the descent theorem certifies the direction of change.
+
+\subsection{Inverting an atom stream}
+The encoder writes its fields low bit first. One flag byte describes reuse of metadata, a canonical hash, and modes for \(U\), \(G\) and token occupancy. The previous \(U,G\), metadata, scales and ring anchors form stream state, reset once at the beginning of the selected organ sequence. The flags and the dictionary in Figure~\ref{fig:archive} give the decoder the data to invert the chosen description.
+
+\begin{theorem}[Atom-level left inverse]\label{thm:codec}
+On archives produced by the version-one packer with successful allocations, valid table extents, representable counters and the same packed ABI, \(\Dec(\Enc(A))=A\) byte for byte for every ordered selected atom stream \(A\).
+\end{theorem}
+\begin{proof}
+Induct on atom position with equal encoder and decoder history. A reused metadata triple copies its previous value. Each scale either adds the signed nibble displacement to its previous value or reads the 16-bit literal. A stored noncanonical hash is read literally, and a canonical hash is recovered from the reconstructed \(G,U\) pair.
+
+A \(U\) record copies the previous block, applies an XOR edit to the previous or a dictionary block, or concatenates four referenced or literal tiles. Edit positions increase by the recorded gap plus one. Flipping precisely those bits recovers the word. A \(G\) record copies a previous or dictionary brick, applies sparse changes to either ternary base, or reads 52 literal bytes. Each changed trit receives \(+1\) or \(+2\) modulo three before repacking. The uniqueness of the base-three representation recovers the bytes of a ternary edit. Literal or matching-block modes preserve bytes directly. A sparse edit stores an eight-bit edit count. A change at all 256 positions would cost at least \(8+4\cdot256\) bits for \(U\) or \(8+5\cdot256\) for \(G\). A tile description of \(U\) costs at most 260 bits and literal \(G\) costs 416. The selector therefore never chooses either unrepresentable count.
+
+The token mask identifies the occupied slots, using a singleton, prefix, explicit bitmap or empty form. An unoccupied slot has zero identifier and logit. Adding a decoded near displacement modulo the ring size recovers the original position. Both sides advance the anchor on the same slot-zero ring reference. Escapes recover an absolute position or a literal identifier, and the logit table or literal recovers its signed value. Every field and each updated history component now agrees. Both histories start at the same reset state and persist across directory boundaries. Induction proves the assertion.
+\end{proof}
+
+The integrity checks and the inverse property serve different purposes. The header records the two body digests computed by the encoder. The inverse proof gives equality of the records encoded by that body. A reference comparison can then count unequal atoms and bytes directly, independently of digest equality.
+
+\section{Executable morphisms and the equivalence genus}\label{sec:morphisms}
+
+Fix a valid index \(I\) with its rows, an initial carrier \(C\) and a step threshold \(\theta\) where applicable. A signature supplies an address, a carrier supplies an atom observation, and a certified hit supplies a token observation. Figure~\ref{fig:maps} gives the three transformations and the equality for replay. In each map its arguments, initial data and output observation form part of the mathematical statement \cite{morph}.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{fig5_morphisms.pdf}
+\caption{Upper diagram, the executable maps and their directions. Lower diagram, the commuting replay square. The two S3 entry paths encode different observations of their sources.}\label{fig:maps}
+\end{figure}
+
+\subsection{From search to recurrent state}
+\(\Phi_{1\to2}\), implemented by \code{l1_lego_morph_s1_to_s2}, makes a certified unguarded query for each driving signature \(x_i\). It takes the winner's address \(a_i\), falling back to \(f(x_i)\) on an empty result. The rotor arguments are \(s=3+(a_i\bmod4)\) and \(t=1+(\floor{a_i/4}\bmod4)\). The input of the carrier step is the driving signature itself. Thus the chosen hit controls the rotor, while the driving address controls the heads in~\eqref{eq:head}.
+
+The velocity calculation depends on the type of the low-nibble subtraction. On the ABI with 32-bit \code{unsigned}, put \(u_i=((a_i\bmod16)-8)\bmod 2^{32}\), interpreted as a nonnegative integer. The routine widens this unsigned result to signed 64 bits before adding \(x_{i,0}+x_{i,1}\), then clips the sum to \([-255,255]\) for denominator 256. In particular a low nibble below eight gives the upper clipped value. The rail flag is set every eighth step starting at zero. The first 32 velocities, or all if fewer, feed the Cayley product. Its conjugation mask accumulates negative signs over the whole sequence at positions \(i\bmod32\).
+
+\begin{proposition}[Routing and bounded steps]\label{prop:12}
+On each successful \(\Phi_{1\to2}\) step, the selected head pair is \((f(x_i)\bmod4,(f(x_i)+1)\bmod4)\). From an initialized carrier with bounded polarity, every updated polarity cell remains in \([-M,M]\). The reported historical threshold uses~\eqref{eq:kerr} on the step surprises.
+\end{proposition}
+\begin{proof}
+The head indices in the body of \code{lego_carrier_step} use \(f(x_i)\) and the layer index directly. The clipped velocity with denominator 256 lies in the domain of Theorem~\ref{thm:pair}, which applies inductively. The morphism appends the returned maximum surprise to the history and invokes \code{lego_kerr} with the maximum observed loss. Its six input words are \code{pos[0]} through \code{pos[2]} of the first tile, followed by \code{neg[k]} OR the active word for \(k=3,4,5\). These words determine the cumulative counts. The sorted history determines the threshold.
+\end{proof}
+
+The reported head mismatch counter compares the two address formulas algebraically. The head assignment above follows from the actual array subscript in the step routine. The polarity counter inspects every stored polarity after each step. These checks exercise different parts of the proposition.
+
+\subsection{Between a carrier and an archive}
+Let \(\mathcal E_{o,n}(C)\) denote the ordered atoms extracted for organ \(o\) at indices \(i=0,\ldots,n-1\). The builder selects layer \(i\bmod2\) and head \(i\bmod4\). For the first 192 \(U\) bits it combines \code{prev_h} and selected Kerr cells by XOR, then tests whether the resulting signed word is positive or has low bit one. For the other 64 bits it applies the same test to a real holographic coordinate. In \(G\), the successive groups of \(64,64,64,32,32\) trits come from depth, the two holographic components, shifted polarity, and sampled previous-vector values. Thresholds \(-32,+32\) assign the three digits. Tokens use \(100+32o\) as base and a stride of five on a 32-position ring. The writer attaches this sequence to organ \(o\) and packs it through \code{l1_lego_morph_s2_to_s3}.
+
+For the reverse operation fix an independent initial state \(C_0\). Map an atom to a replay signature by subtracting 128 from each of its first 16 \(U\) bytes and by setting the observation and lemma bytes to \(1\) and \(\mathrm{domain}+1\), in the corresponding byte representation. The other metadata are zero. The routine uses the first logit as velocity numerator, 512 as denominator, rotor \((3,1)\) and a rail event every fourth atom within each organ. Let \(\Replay_{C_0,\theta}(A)\) denote the trajectory's surprises and write flags together with the final carrier.
+
+\begin{theorem}[Commutation of coding and replay]\label{thm:23}
+For \(A=\mathcal E_{o,n}(C)\) and \(B=\Enc(A)\), the maps \(\Phi_{2\to3}\) and \(\Phi_{3\to2}\) satisfy
+\begin{equation}\label{eq:replay}
+ \Dec(B)=A,\qquad
+ \Replay_{C_0,\theta}(\Dec(B))=\Replay_{C_0,\theta}(A)
+\end{equation}
+on the arithmetic domain of the step. The state equality is a comparison over the full carrier extent.
+\end{theorem}
+\begin{proof}
+The first equality is Theorem~\ref{thm:codec}. In \code{l1_lego_morph_s3_to_s2}, the shadow starts as a byte copy of the input carrier. At each position, equal reference and decoded atom bytes yield equal signatures. Both calls take the velocity numerator from the decoded first logit, which equals the reference first logit on the stated domain. Their remaining arguments agree. Determinism gives equal step outputs and equal updated states. Induction over the atoms and the final full-size byte comparison give~\eqref{eq:replay}.
+\end{proof}
+
+The extraction has a nontrivial kernel as an observation of carrier memory. For instance, two carriers differing in one \code{ring_h} entry with all other fields equal give identical extracted atoms at every index. The reverse morphism advances a supplied carrier from those atoms. Equation~\eqref{eq:replay} is the exact round-trip property that this pair of functions verifies.
+
+\subsection{From certified winners to a stitched organ}
+For \(n_q\ge2\) queries, \code{l1_lego_morph_s1_to_s3} uses the same unguarded certified hit \(h_i\) as a direct call. It selects the winner row, or the query on an out-of-range identifier, and repeats its 16 coordinates to fill \(U\) by sign and \(G\) by ternary thresholds \(-8,+8\). The first two token identifiers are \(h_i.\mathrm{id}\bmod4096\) and \(h_i.\mathrm{address}\bmod4096\). A third carries \(200+(i\bmod24)\). The first logit contains the score shifted right 16. The source splits the atoms into consecutive groups of sizes \(\floor{n_q/2}\) and \(n_q-\floor{n_q/2}\), with syndrome masks \(\mathtt{00FF}\) and \(\mathtt{FF00}\) in hexadecimal. It packs both groups and their composition.
+
+\begin{proposition}[Direct retrieval diagram]\label{prop:13}
+Let \(T(A)\) be the set of slot-zero token identifiers of an atom sequence \(A\). Let \(A'_2\) be decoded organ 2 from the direct archive. Then
+\begin{equation}\label{eq:membership}
+ T(A'_2)=\{h_i.\mathrm{id}\bmod4096:0\le i<n_q\}.
+\end{equation}
+This gives full winner-identifier membership when all winners are genuine and their identifiers lie in \([0,4095]\).
+\end{proposition}
+\begin{proof}
+The token assignment gives the displayed set before composition. The masks are disjoint and nonzero and both organs have positive phase. Proposition~\ref{prop:compose} preserves the union of token values. Theorem~\ref{thm:codec} preserves the composed atom bytes. These three equalities give~\eqref{eq:membership}. On the specified identifier interval the reduction is the identity.
+\end{proof}
+
+The retrieval counter searches the decoded composition for each expected projected identifier. The no-hit sentinel projects to 4095 and larger genuine identifiers can alias. The observation specifies membership, while the two original organs also preserve the order of their encoded queries.
+
+\subsection{Extent of the equivalence}
+For each fixed observation \(O\), the map \([x]\mapsto O(x)\) is a bijection from \(X/{\sim_O}\) to \(O(X)\). It is well defined by the definition of \(\sim_O\), injective by the same definition and surjective by construction. Theorem~\ref{thm:search}, Proposition~\ref{prop:12}, Theorem~\ref{thm:23} and Proposition~\ref{prop:13} identify the respective observations with their executable counterparts. In particular, archive coding is invertible on its image, head routing factors through the driving address modulo four, and token membership factors through the winner identifier modulo 4096.
+
+The full species diagram contains projections of different types. To see the distinction concretely, take one indexed row having a positive first coordinate and two queries equal to that row. Both direct hits have identifier zero. Every slot-zero token produced by the carrier extractor with organ zero lies between 100 and 131, whatever the driving trajectory. Thus raw archive equality along the two paths from S1 to S3 would contradict the token definitions. Equations~\eqref{eq:replay} and~\eqref{eq:membership} give the commuting comparisons with their observations specified.
+
+\section{Verification receipts}\label{sec:receipts}
+
+The verification harness constructs signatures and queries with a deterministic integer generator. It compares both searches against a separately implemented exhaustive scorer, varying bucket and Bloom guards. It resets the carrier before the transformation run. The archive fixture uses recurring \(U,G\) motifs, repeated token groups and two organs with 32 shared records. Tables~\ref{tab:receipts} and~\ref{tab:morphrec} transcribe the recorded run \cite{verify}. Times refer to the measurement intervals in that run.
+
+\begin{table}[htbp]
+\caption{Species receipts. Mean reads appear in ordinary/certified order.}\label{tab:receipts}
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Scope & Recorded result\\
+\midrule
+S1 corpus and index & \code{N=2048 Q=256 mats=15 pixels=950}\\
+Winners and recall & \texttt{hits=256 recall\_q=100\% recall\_cert=100\%}\\
+Disagreements and reads & \code{fn=0/0 avg_reads=325.7/191.0}\\
+Build and query loop & \code{idx=620} \(\mu\mathrm{s}\), \code{q=71042} ns/query\\
+\addlinespace
+S2 trajectory & \code{steps=1024 kerr_writes=1024}\\
+Occupancy and surprise & \code{nz_kerr_cells=5786 max_surp_q30=1073741823}\\
+Rank, gate and step time & \code{kerr_thr=1048077717 fired=1}, \(3395\) ns/step\\
+\addlinespace
+S3 raw and archive & \code{raw=158720} B \(\to\) \code{archive=16313} B\\
+Sections and \(U\) core & \code{dict=812} B, \code{pay=15181} B, \code{u_core=128} B\\
+Composition & \(256+256\to480\) atoms, \code{dups=32}\\
+\code{2opt_stand} & \(89{,}600\to12{,}800\), \code{sw=93}\\
+\code{2opt_ua} & \(108{,}040\to47{,}708\)\\
+Held-out MDL / raw & \code{pruef_mdl=3985/39840} B, \code{atom_diff=0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ABI receipt is \(32\) B for \code{MathSig128} (16 B for \code{inv_q8}), \(384\) B for \code{Matrix384}, \(16{,}256\) B for \code{LegoLayer} and \(32{,}512\) B for \code{LegoCarrier}. The latter leaves the 256 B margin of Theorem~\ref{thm:capacity}. The three packed sizes are \(160\) B for \code{L1LegoAtom}, \(92\) B for \code{QvecLeg1Header} and \(76\) B for \code{QvecLeg1OrganMeta}. Equation~\eqref{eq:archive} accounts for every byte in the two reported extents.
+\begin{align*}
+ 160(256+256+480)&=158{,}720,\\
+ 92+3(76)+812+15{,}181&=16{,}313 .
+\end{align*}
+The \(U\) core is part of the 812 B dictionary. The S1 clock includes the exhaustive scorer and both indexed traversals. Each logical read counts one row visited before its guard tests.
+
+\begin{table}[htbp]
+\caption{Transformation receipts for routing, replay and retrieval.}\label{tab:morphrec}
+\centering\small
+\begin{tabular}{@{}l@{\hspace{1.1em}}l@{}}
+\toprule
+Map & Recorded result\\
+\midrule
+\(\Phi_{1\to2}\) & \code{steps=64 head_mismatch=0 pol_viol=0}\\
+ & \code{kerr_writes=64 fired=1 cayley_pp=616218946}\\
+\addlinespace
+\(\Phi_{2\leftrightarrow3}\) & \code{atoms=128 raw=20480} B \(\to\) \code{qvec=2309} B\\
+ & \(2\)-opt \(7{,}862\to4{,}620\), \code{sw=54}\\
+ & \code{atom_diff=0 roundtrip_diff=0}\\
+\addlinespace
+\(\Phi_{1\to3}\) & \code{queries=64 organs=3 atoms=128 composed=64}\\
+ & \code{retr_mismatch=0 atom_diff=0 archive=9641} B\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{samepage}
+\subsection{Binary gate}
+The build counts matching floating-point mnemonics in x86 disassembly and BLAS names among undefined symbols \cite{build}.
+\begin{quote}\small
+\code{libl1lego.so: HW_FP=0 BLAS=0}\\
+\code{tests/verify_l1_lego: HW_FP=0 BLAS=0}
+\end{quote}
+\end{samepage}
+
+\begin{thebibliography}{9}
+\bibitem{abi} D. T. Foss, \emph{Binary ABI and Q1.30 arithmetic}, \path{include/l1_lego_abi.h}.
+\bibitem{api} D. T. Foss, \emph{Species and morphism interfaces}, \path{include/l1_lego.h}.
+\bibitem{index} D. T. Foss, \emph{Bit planes, query traversals, window and Cayley product}, \path{src/matrix384.c}.
+\bibitem{carrier} D. T. Foss, \emph{Four-field carrier and Kerr gate}, \path{src/carrier32k.c}.
+\bibitem{common} D. T. Foss, \emph{Integer utilities, body digests and ternary coding}, \path{src/common.c}.
+\bibitem{codec} D. T. Foss, \emph{Version-one organ container and circular placement}, \path{src/qvecleg1.c}.
+\bibitem{morph} D. T. Foss, \emph{Executable transformations}, \path{src/morphisms.c}.
+\bibitem{verify} D. T. Foss, \emph{Verification suite}, \path{tests/verify_l1_lego.c}. Recorded species and transformation receipts.
+\bibitem{build} \emph{Library, verifier and binary inspection rules}, \path{Makefile}, target \code{verify}.
+\end{thebibliography}
+\end{document}

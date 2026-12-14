@@ -1,0 +1,48 @@
+\input{style}
+\standaloneconfig{border=0pt}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (14.55,7.13);
+\begin{scope}[xshift=.23cm]
+\hd{6.74}{Archive order and circular placement}
+\draw[silv] (0,6.40) -- (14.08,6.40);
+\node[anchor=west,micro,text=muted] at (0,6.03) {\hxx{QVECLEG1} file order};
+\node[anchor=east,micro,text=bluep] at (14.04,6.03) {CRC32 and SHA-256 cover the directory, dictionary and payload};
+\foreach \a/\b/\f in {0/3.15/silv!30,3.15/6.55/bluep!12,6.55/9.83/bluep!20,9.83/14.04/bluep!31}
+  \path[fill=\f,draw=white] (\a,5.17) rectangle (\b,5.76);
+\node[micro] at (1.58,5.47) {Header \enspace 92 B};
+\node[micro] at (4.85,5.47) {Directory \enspace \(3\times76\) B};
+\node[micro] at (8.19,5.47) {Dictionary \enspace 812 B};
+\node[micro] at (11.94,5.47) {Payload \enspace 15,181 B};
+\node[anchor=west,smaller] at (0,4.62) {Rule 1};
+\node[anchor=west,micro] at (1.52,4.62) {\hxx{crc32} \(\bmod\,4\)};
+\draw[main,arr] (3.77,4.62) -- (4.50,4.62);
+\node[anchor=west,micro] at (4.72,4.62) {\(0,1\) \enspace learn};
+\node[anchor=west,micro] at (7.60,4.62) {\(2\) \enspace validate};
+\node[anchor=west,micro] at (10.67,4.62) {\(3\) \enspace held-out test};
+\draw[silv] (0,4.16) -- (14.08,4.16);
+\begin{scope}[shift={(2.30,2.19)}]
+  \draw[silv,line width=1.5pt] (0,0) circle (1.02);
+  \draw[bluep,line width=2.4pt] (11.25:1.02) arc[start angle=11.25,end angle=168.75,radius=1.02];
+  \foreach \i in {0,...,31}
+    \fill[bluep] ({90-11.25*\i}:1.02) circle (.034);
+  \draw[rust,arr] (0,.86) -- (0,-.84);
+  \node[anchor=south,micro] at (0,1.10) {anchor \(0\)};
+  \node[anchor=east,micro,text=bluep] at (-1.09,.21) {\(-7\)};
+  \node[anchor=west,micro,text=bluep] at (1.09,.21) {\(+7\)};
+  \node[anchor=north,micro] at (0,-1.12) {opposite \(16\)};
+\end{scope}
+\node[anchor=west,smaller] at (4.65,3.62) {Cost for a pair at signed circular distance \(d\)};
+\node[anchor=west,micro] at (4.65,3.08) {Near \(\lvert d\rvert\le7\)};
+\node[anchor=west,micro,text=bluep] at (9.13,3.08) {4 \enspace (four-bit micro-delta)};
+\node[anchor=west,micro] at (4.65,2.64) {Far \(\lvert d\rvert>7\)};
+\node[anchor=west,micro,text=rust] at (9.13,2.64) {\(12+\lvert d\rvert\) \enspace (placement cost)};
+\draw[silv] (4.65,2.31) -- (14.04,2.31);
+\node[anchor=west,micro] at (4.65,1.90) {Usage-attention ring};
+\node[anchor=west,smaller,text=bluep] at (9.13,1.90) {\(108{,}040\longrightarrow47{,}708\)};
+\node[anchor=west,micro] at (4.65,1.31) {Standalone paired ring};
+\node[anchor=west,smaller,text=bluep] at (9.13,1.31) {\(89{,}600\longrightarrow12{,}800\)};
+\node[anchor=west,micro,text=muted] at (4.65,.71) {A swap exchanges two symbol positions on the ring.};
+\end{scope}
+\end{tikzpicture}
+\end{document}
