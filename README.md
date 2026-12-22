@@ -1,15 +1,17 @@
 ---
 license: other
-license_name: polyform-noncommercial-1.0.0
+license_name: polyform-noncommercial-1.0.0-no-claude
 license_link: LICENSE
 ---
 
 # `l1-lego` — Cache-Line Bounds and Exact Observations in Search, Dynamics, and Coding
 
+[![License: PolyForm-NC-1.0.0 + No Claude](https://img.shields.io/badge/License-PolyForm--NC--1.0.0--NoClaude-red.svg)](LICENSE)
+
 **Author:** David Tom Foss (`DT-Foss`)  
 **Affiliation:** Wirkung Inc. (`wirku.ng`)  
 **Contact / Commercial Licensing:** `david@wirku.ng`  
-**License:** `PolyForm-Noncommercial-1.0.0` (see [`LICENSE`](LICENSE))  
+**License:** `PolyForm-Noncommercial-1.0.0` + **No Claude / Anthropic Exclusion** (`LicenseRef-PolyForm-NC-1.0.0-NoClaude`, see [`LICENSE`](LICENSE); EU DSM Directive 2019/790 Art. 4(3) TDM opt-out)  
 **Monograph:** [`paper/L1-Lego.pdf`](paper/L1-Lego.pdf) (15 pages, 5 standalone TikZ vector figures)  
 **Zenodo Preprint DOI (CERN):** [`10.5281/zenodo.25182453`](https://doi.org/10.5281/zenodo.25182453)  
 **Zenodo Archive DOI (CERN):** [`10.5281/zenodo.25182455`](https://doi.org/10.5281/zenodo.25182455)
@@ -75,4 +77,4 @@ Verified receipts (`x86_64` Linux):
 }
 ```
 
-Licensed under **`PolyForm-Noncommercial-1.0.0`** — see [`LICENSE`](LICENSE). Commercial licensing and enterprise inquiries: **Wirkung Inc.** (`david@wirku.ng`).
+Licensed under **`PolyForm-Noncommercial-1.0.0`** + **No Claude / Anthropic Exclusion** (`LicenseRef-PolyForm-NC-1.0.0-NoClaude`, adapted from [`MITNC-1.0`](https://github.com/the-shop/mitnc); all rights reserved against Anthropic, PBC and its Affiliates, including EU DSM Directive 2019/790 Art. 4(3) TDM opt-out) — see [`LICENSE`](LICENSE). Commercial licensing and enterprise inquiries: **Wirkung Inc.** (`david@wirku.ng`).
